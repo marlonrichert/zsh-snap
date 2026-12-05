@@ -21,7 +21,14 @@ source ~/Repos/znap/znap.zsh  # Start Znap
 ```
 Then restart your shell.
 
-To uninstall, simply remove the above from your `.zshrc` file and remove Znap's repo.
+To uninstall Znap, run `znap uninstall` (or `znap uninstall --yes` to skip the
+confirmation). This removes Znap's repo, its cache and the completion dump. It
+does not edit your `.zshrc`; remove the download and `source` block shown above
+and start a new shell.
+
+If you cannot run `znap`, remove that block from `.zshrc`, delete the Znap repo,
+and optionally remove `${XDG_CACHE_HOME:-$HOME/.cache}/zsh-snap` and
+`${XDG_CACHE_HOME:-$HOME/.cache}/zsh/compdump`, then start a new shell.
 
 Znap will automatically manage the repos found in its parent directory.  To change the directory it should manage, add
 the following to your `.zshrc` file:
