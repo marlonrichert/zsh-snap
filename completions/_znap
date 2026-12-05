@@ -63,7 +63,8 @@ case $words[1] in
     _arguments : "*:: :->repos"
   ;;
   ( uninstall )
-    _arguments : "*:: :->repos"
+    _arguments : \
+      '(-y --yes)'{-y,--yes}'[skip the confirmation prompt]'
   ;;
 esac
 ret=$(( ret && ? ))

@@ -1,0 +1,50 @@
+#!/bin/zsh
+# uninstall Znap's repo and generated caches
+# args: [-y|--yes]
+emulate -L zsh; setopt $_znap_opts
+zmodload -Fa zsh/files b:zf_rm
+
+.znap.uninstall() {
+  local repo=${${(%):-%x}:P:h:h}
+  local cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh-snap
+  local compdump=${_comp_dumpfile:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh/compdump}
+  local -i yes=0 ret=0
+  local answer=n
+
+  if (( $# )) && [[ $1 == (-y|--yes) ]]; then
+    yes=1
+    shift
+  fi
+  if (( $# )); then
+    print -u2 "znap uninstall: unexpected arguments: $*"
+    return $(( sysexits[(i)USAGE] + 63 ))
+  fi
+  if [[ ! -r $repo/znap.zsh || ! -d $repo/functions ]]; then
+    print -u2 "znap uninstall: refusing to remove unexpected directory: $repo"
+    return $(( sysexits[(i)CONFIG] + 63 ))
+  fi
+
+  if (( ! yes )); then
+    print -- "This removes $repo"
+    print -- "and $cache, plus the completion dump $compdump."
+    read -q "answer?Continue? [y/N] " || true
+    print
+    if [[ $answer != [yY] ]]; then
+      print -- 'Uninstall cancelled.'
+      return 0
+    fi
+  fi
+
+  zf_rm -rf -- "$repo" "$cache" || ret=1
+  zf_rm -f -- "$compdump" 2>/dev/null || ret=1
+
+  if (( ret )); then
+    print -u2 'Some files could not be removed; check the paths above and try again.'
+    return $(( sysexits[(i)OSERR] + 63 ))
+  fi
+
+  print -- 'Znap files removed.'
+  print -- 'Remove the `source` line for znap.zsh from your .zshrc, then start a new shell.'
+}
+
+.znap.uninstall "$@"
