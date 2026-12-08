@@ -21,11 +21,12 @@ autoload -Uz add-zsh-hook add-zle-hook-widget promptinit
   ..znap.tput sc    # Save cursor position.
   add-zsh-hook precmd .znap.prompt.precmd
 
-  # Temporarily redirect standard error to file.
-  typeset -gHi _znap_prompt_fd=-1
-  typeset -gH _znap_prompt_tmp==( <<< '' )
+  typeset -gHi _znap_prompt_fd=-1 _znap_prompt_read_fd=-1
   exec {_znap_prompt_fd}>&2  # Save a copy of std err.
-  exec 2> $_znap_prompt_tmp  # Redirect std err to tmp file.
+  # Open both descriptors before zsh removes the temporary file.
+  () {
+    exec {_znap_prompt_read_fd}< "$1" 2> "$1"
+  } =( : )
 
   promptinit
   if [[ -n $theme ]]; then
@@ -61,10 +62,11 @@ autoload -Uz add-zsh-hook add-zle-hook-widget promptinit
 
   # If there are error messages, print them above the new prompt.
   exec 2>&$_znap_prompt_fd   # Restore std error.
-  private err="$( < $_znap_prompt_tmp )"
+  private err="$( <&$_znap_prompt_read_fd )"
+  exec {_znap_prompt_fd}>&- {_znap_prompt_read_fd}<&-
   [[ -n $err ]] &&
       print -u2 -- "$err"
-  unset _znap_prompt_fd _znap_prompt_tmp
+  unset _znap_prompt_fd _znap_prompt_read_fd
 
   # Workaround for https://www.zsh.org/mla/workers/2021/msg01310.html
   local -a match=() mbegin=() mend=()
